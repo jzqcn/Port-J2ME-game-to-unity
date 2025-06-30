@@ -1,5 +1,7 @@
 @[toc](port j2me game to unity PPT)
 
+[README English](README.en.md)
+
 **我将分三步将一个 j2me.jar 游戏 移植到 unity**,
 之后这个游戏将能直接运行在所有平台上,
 并且开源游戏,方便后面的人二次开发,或者学习java或者unity.

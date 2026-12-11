@@ -1,0 +1,1 @@
+java -jar cfr-0.152.jar sgz.jar --outputdir ./sgz --renamedupmembers true --renameillegalidents true --extraclasspath "..\java_layer\lib\midpapi20.jar;..\java_layer\lib\cldcapi11.jar;..\java_layer\lib\microemu-nokiaui.jar;..\java_layer\lib\microemulator.jar;..\java_layer\lib\microemu-javase-applet.jar"

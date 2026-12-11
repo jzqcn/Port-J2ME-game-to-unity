@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Ant-Version: Apache Ant 1.7.1
+MIDlet-Vendor: BMIT
+MIDlet-Version: 1.0
+Nokia-MIDlet-On-Screen-Keypad: no
+Nokia-MIDlet-App-Orientation: portrait
+MicroEdition-Configuration: CLDC-1.0
+MIDlet-1: 喜羊羊大跳跃,/nokia_n97/icon.png,com.xy.Main
+Created-By: 10.0-b19 (Sun Microsystems Inc.)
+MIDlet-Name: 喜羊羊大跳跃
+MicroEdition-Profile: MIDP-2.0
+

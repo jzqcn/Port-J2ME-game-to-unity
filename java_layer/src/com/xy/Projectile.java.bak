@@ -1,0 +1,710 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.xy;
+
+import com.xy.GameRenderer;
+import com.xy.GameConfig;
+import com.xy.Player;
+import com.xy.GameCanvas;
+import javax.microedition.lcdui.Graphics;
+import javax.microedition.lcdui.Image;
+
+public final class Projectile {
+    private byte bounceCount = 0;
+    private static byte damageValue;
+    public short worldX;
+    public short worldY;
+    private short startX;
+    private short startY;
+    public byte type;
+    private short originX;
+    public short targetX;
+    private byte moveDirection;
+    public short width;
+    public short height;
+    private int stateTimer;
+    public boolean isCollected;
+    private Image sprite;
+    private boolean isFirstBounce = true;
+    private static boolean isOnSpring;
+    public byte collectState = 0;
+    private int bounceVelY;
+    private byte bounceDirX;
+    private static int playerWorldX;
+    private static int playerWorldY;
+
+    public Projectile(int n2, int n3, int n4, int n5, Image image) {
+        this.originX = this.worldX = (short)n2;
+        this.worldY = (short)n3;
+        this.type = (byte)n4;
+        this.width = GameConfig.projectileSizes[this.type][0];
+        this.height = GameConfig.projectileSizes[this.type][1];
+        this.targetX = (short)n5;
+        this.sprite = image;
+        this.moveDirection = this.targetX > this.originX ? (byte)1 : 0;
+        if (this.type == 7) {
+            this.stateTimer = GameRenderer.randomInt(0, 3);
+        }
+        if (this.type == 16) {
+            if (GameConfig.screenWidth == 320) {
+                this.worldY = (short)(this.worldY - 6);
+            }
+            if (GameConfig.screenWidth == 360) {
+                this.worldY = (short)(this.worldY + 5);
+            }
+        }
+    }
+
+    public final boolean isOnScreen(int n2, int n3) {
+        int n4 = GameCanvas.worldToScreenYScale(this.worldY);
+        return (n4 = GameCanvas.worldToScreenY(n4)) >= -this.height - 5 + n2 && n4 <= GameConfig.screenHeight + n3;
+    }
+
+    public final void update() {
+        Object object;
+        if (!this.isOnScreen(-60, 0)) {
+            return;
+        }
+        int n2 = (this.width << 7) / GameConfig.screenWidth;
+        int n3 = (this.height << 7) / GameConfig.screenHeight;
+        playerWorldX = (Player.width << 7) / GameConfig.screenWidth;
+        playerWorldY = (Player.height << 7) / GameConfig.screenHeight;
+        if (!Player.isInvincible) {
+            object = this;
+            if (((Projectile)object).targetX > 0) {
+                if (((Projectile)object).moveDirection == 1) {
+                    ((Projectile)object).worldX = (short)(((Projectile)object).worldX + 1);
+                    if (((Projectile)object).targetX > ((Projectile)object).originX) {
+                        if (((Projectile)object).worldX > ((Projectile)object).targetX) {
+                            ((Projectile)object).moveDirection = 0;
+                        }
+                    } else if (((Projectile)object).worldX > ((Projectile)object).originX) {
+                        ((Projectile)object).moveDirection = 0;
+                    }
+                } else if (((Projectile)object).moveDirection == 0) {
+                    ((Projectile)object).worldX = (short)(((Projectile)object).worldX - 1);
+                    if (((Projectile)object).originX < ((Projectile)object).targetX) {
+                        if (((Projectile)object).worldX < ((Projectile)object).originX) {
+                            ((Projectile)object).moveDirection = 1;
+                        }
+                    } else if (((Projectile)object).worldX < ((Projectile)object).targetX) {
+                        ((Projectile)object).moveDirection = 1;
+                    }
+                }
+            }
+        }
+        block0 : switch (this.type) {
+            case 0: {
+                if (Player.currentState != 2 && Player.currentState != 1) {
+                    this.bounceCount = 0;
+                    isOnSpring = false;
+                }
+                if (Player.currentState != 10 && Player.currentState != 11 || Player.worldX <= this.worldX - (playerWorldX >> 2) || Player.worldX >= this.worldX + n2 + (playerWorldX >> 2) || Player.worldY <= this.worldY || Player.worldY >= this.worldY + 8) break;
+                if (this.targetX == -2) {
+                    Player.currentLevel = (short)-2;
+                    isOnSpring = true;
+                } else if (this.targetX == -3) {
+                    Player.currentLevel = (short)-3;
+                    isOnSpring = true;
+                } else if (this.targetX == -10) {
+                    if (this.isFirstBounce) {
+                        this.isFirstBounce = false;
+                        if (GameCanvas.currentStage == 0 && GameConfig.itemFlags[1] == 0) {
+                            GameConfig.itemFlags[1] = 1;
+                            GameCanvas.saveOptions();
+                            GameCanvas.changeState((byte)41, true);
+                        }
+                    }
+                } else if (this.targetX == -11) {
+                    if (this.isFirstBounce) {
+                        this.isFirstBounce = false;
+                        if (GameCanvas.currentStage == 0 && GameConfig.itemFlags[2] == 0) {
+                            GameConfig.itemFlags[2] = 1;
+                            GameCanvas.saveOptions();
+                            GameCanvas.changeState((byte)42, true);
+                        }
+                    }
+                } else if (this.targetX == -12 && this.isFirstBounce) {
+                    this.isFirstBounce = false;
+                    if (GameCanvas.currentStage == 0 && GameConfig.itemFlags[3] == 0) {
+                        GameConfig.itemFlags[3] = 1;
+                        GameCanvas.saveOptions();
+                        GameCanvas.changeState((byte)44, true);
+                    }
+                }
+                if (Player.isInvincible) {
+                    Player.stateTimer = 0;
+                    Player.worldY = this.worldY + 1;
+                    Player.nextState = 0;
+                    Player.currentState = 0;
+                    return;
+                }
+                this.bounceCount = damageValue;
+                Player.stateTimer = 0;
+                Player.worldY = this.worldY + this.bounceCount + 2;
+                Player.nextState = (short)2;
+                Player.currentState = (short)2;
+                return;
+            }
+            case 1: {
+                --this.stateTimer;
+                if (Player.currentState != 2 && Player.currentState != 1) {
+                    this.bounceCount = 0;
+                }
+                if (this.stateTimer > 0 || Player.currentState != 10 && Player.currentState != 11 || Player.worldX <= this.worldX - (playerWorldX >> 2) || Player.worldX >= this.worldX + n2 + (playerWorldX >> 2) || Player.worldY <= this.worldY || Player.worldY >= this.worldY + 8) break;
+                this.stateTimer = 49;
+                this.bounceCount = damageValue;
+                Player.stateTimer = 0;
+                Player.worldY = this.worldY + this.bounceCount + 2;
+                Player.nextState = (short)2;
+                Player.currentState = (short)2;
+                return;
+            }
+            case 2: {
+                if (Player.currentState != 2 && Player.currentState != 1) {
+                    this.bounceCount = 0;
+                }
+                if ((Player.currentState == 10 || Player.currentState == 11) && Player.worldX > this.worldX - (playerWorldX >> 2) && Player.worldX < this.worldX + n2 + (playerWorldX >> 2) && Player.worldY > this.worldY && Player.worldY < this.worldY + 8) {
+                    this.bounceCount = damageValue;
+                    Player.stateTimer = 0;
+                    Player.worldY = this.worldY + this.bounceCount + 2;
+                    Player.nextState = (short)2;
+                    Player.currentState = (short)2;
+                }
+                if (Player.invincibilityTimer >= 0 || Player.powerUpTimer >= 0 || Player.currentState != 8 && Player.currentState != 9 && Player.currentState != 5 && Player.currentState != 6 || Player.worldX <= this.worldX || Player.worldX >= this.worldX + n2 || Player.worldY - playerWorldY >= this.worldY + n3 || Player.worldY - playerWorldY <= this.worldY - 10) break;
+                Player.worldY = this.worldY - 2;
+                Player.stateTimer = 0;
+                Player.nextState = (short)11;
+                return;
+            }
+            case 3: {
+                --this.stateTimer;
+                if (Player.currentState != 10 && Player.currentState != 11 || Player.worldX <= this.worldX - (playerWorldX >> 2) || Player.worldX >= this.worldX + n2 + (playerWorldX >> 2) || Player.worldY <= this.worldY || Player.worldY >= this.worldY + 8) break;
+                this.stateTimer = 3;
+                Player.worldY = this.worldY + damageValue + 2;
+                Player.stateTimer = 0;
+                Player.nextState = (short)3;
+                Player.currentState = (short)4;
+                return;
+            }
+            case 4: {
+                --this.stateTimer;
+                if (Player.currentState != 8 && Player.currentState != 9 && Player.currentState != 5 && Player.currentState != 6 || Player.worldX <= this.worldX - (playerWorldX >> 2) || Player.worldX >= this.worldX + n2 + (playerWorldX >> 2) || Player.worldY - playerWorldY >= this.worldY + n3 || Player.worldY - playerWorldY <= this.worldY - 10) break;
+                if (this.isFirstBounce) {
+                    if (Player.worldX > this.worldX + n2 / 2 - 3 && Player.worldX < this.worldX + n2 / 2 + 3) {
+                        this.giveReward(1000);
+                        this.stateTimer = 3;
+                    } else if (Player.worldX > this.worldX + n2 / 2 - 6 && Player.worldX < this.worldX + n2 / 2 + 6) {
+                        this.giveReward(800);
+                        this.stateTimer = 3;
+                    } else if (Player.worldX > this.worldX + n2 / 2 - 9 && Player.worldX < this.worldX + n2 / 2 + 9) {
+                        this.giveReward(600);
+                        this.stateTimer = 3;
+                    } else if (Player.worldX > this.worldX && Player.worldX < this.worldX + n2) {
+                        this.giveReward(400);
+                        this.stateTimer = 3;
+                    }
+                }
+                Player.worldY = this.worldY - 2;
+                Player.stateTimer = 0;
+                Player.nextState = (short)9;
+                return;
+            }
+            case 5: {
+                if (Player.currentState == 12) {
+                    return;
+                }
+                --this.stateTimer;
+                if (!this.isFirstBounce || Player.worldY <= this.worldY - 6 || Player.worldY >= this.worldY + n3 + 6) break;
+                if (Player.worldX > this.worldX + n2 / 2 - 3 && Player.worldX < this.worldX + n2 / 2 + 3) {
+                    this.giveReward(1000);
+                    this.stateTimer = 3;
+                    return;
+                }
+                if (Player.worldX > this.worldX + n2 / 2 - 6 && Player.worldX < this.worldX + n2 / 2 + 6) {
+                    this.giveReward(800);
+                    this.stateTimer = 3;
+                    return;
+                }
+                if (Player.worldX > this.worldX + n2 / 2 - 9 && Player.worldX < this.worldX + n2 / 2 + 9) {
+                    this.giveReward(600);
+                    this.stateTimer = 3;
+                    return;
+                }
+                if (Player.worldX <= this.worldX || Player.worldX >= this.worldX + n2) break;
+                this.giveReward(400);
+                this.stateTimer = 3;
+                return;
+            }
+            case 6: {
+                switch (this.collectState) {
+                    case 0: {
+                        if (GameCanvas.renderer == null) break;
+                        GameCanvas.renderer.onHit(0);
+                        GameCanvas.renderer.reset(true);
+                        break;
+                    }
+                    case 1: {
+                        if (GameCanvas.renderer == null || !GameCanvas.renderer.isScrollAtEnd()) break;
+                        GameCanvas.renderer.onHit(2);
+                        GameCanvas.renderer.reset(true);
+                        this.collectState = (byte)2;
+                    }
+                }
+                if (isOnSpring) {
+                    this.bounceCount = damageValue;
+                    if (!this.isFirstBounce) break;
+                    this.isFirstBounce = false;
+                    if (GameCanvas.renderer != null) {
+                        GameCanvas.renderer.onHit(1);
+                        GameCanvas.renderer.reset(false);
+                    }
+                    this.collectState = 1;
+                    return;
+                }
+                this.bounceCount = 0;
+                return;
+            }
+            case 7: {
+                ++this.stateTimer;
+                switch (this.collectState) {
+                    case 0: {
+                        if (Player.characterIndex == 2 && Player.powerUpTimer > 0 && this.isOnScreen(30, 10)) {
+                            int[] velocity = GameRenderer.calcVelocity(this.worldX, (int)this.worldY, Player.worldX, Player.worldY, 2);
+                            this.worldX = (short)(this.worldX + velocity[0]);
+                            this.worldY = (short)(this.worldY + velocity[1]);
+                        }
+                        if ((Player.currentState == 13 || Player.currentState == 8 || Player.currentState == 9 || Player.currentState == 5 || Player.currentState == 6) && Player.worldX > this.worldX - (playerWorldX >> 1) && Player.worldX < this.worldX + n2 + (playerWorldX >> 1) && Player.worldY - playerWorldY < this.worldY + n3 && Player.worldY - playerWorldY > this.worldY - 10) {
+                            this.stateTimer = 0;
+                            this.collectState = 1;
+                            Player.totalMedals = (short)(Player.totalMedals + 1);
+                            Player.floatingText = ++Player.score + "x100";
+                            Player.textCountdown = Player.textDisplayDuration;
+                            Player.comboCount += Player.score * 100;
+                            Projectile.checkExtraLife();
+                        }
+                        if (Player.currentState != 10 || Player.worldX <= this.worldX - (playerWorldX >> 1) || Player.worldX >= this.worldX + n2 + (playerWorldX >> 1) || Player.worldY <= this.worldY || Player.worldY >= this.worldY + 8) break;
+                        this.stateTimer = 0;
+                        this.collectState = 1;
+                        Player.totalMedals = (short)(Player.totalMedals + 1);
+                        Player.floatingText = ++Player.score + "x100";
+                        Player.textCountdown = Player.textDisplayDuration;
+                        Player.comboCount += Player.score * 100;
+                        Projectile.checkExtraLife();
+                        break block0;
+                    }
+                    case 1: {
+                        if (GameConfig.screenWidth == 128) {
+                            if (this.stateTimer < 4) break;
+                            this.collectState = (byte)2;
+                            break block0;
+                        }
+                        if (this.stateTimer < 9) break;
+                        this.collectState = (byte)2;
+                    }
+                }
+                return;
+            }
+            case 8: {
+                ++this.stateTimer;
+                return;
+            }
+            case 9: {
+                ++this.stateTimer;
+                switch (this.collectState) {
+                    case 0: {
+                        if (Player.currentState != 13 && Player.currentState != 8 && Player.currentState != 9 && Player.currentState != 5 && Player.currentState != 6 && Player.currentState != 10 || Player.worldX <= this.worldX - (playerWorldX >> 1) || Player.worldX >= this.worldX + n2 + (playerWorldX >> 1) || Player.worldY - playerWorldY >= this.worldY + n3 || Player.worldY <= this.worldY) break;
+                        this.isFirstBounce = false;
+                        this.stateTimer = 0;
+                        this.collectState = 1;
+                        Player.powerUpTimer = 160;
+                        GameCanvas.changeState((byte)43, true);
+                        break block0;
+                    }
+                    case 1: {
+                        if (this.stateTimer <= 8) break;
+                        this.collectState = (byte)2;
+                    }
+                }
+                return;
+            }
+            case 10: 
+            case 11: 
+            case 12: 
+            case 13: 
+            case 14: 
+            case 15: 
+            case 16: {
+                ++this.stateTimer;
+                if (!this.isFirstBounce && this.stateTimer >= 3) {
+                    this.isFirstBounce = true;
+                }
+                switch (this.collectState) {
+                    case 0: {
+                        if ((Player.currentState == 8 || Player.currentState == 9 || Player.currentState == 5 || Player.currentState == 6) && Player.worldX > this.worldX - (playerWorldX >> 2) && Player.worldX < this.worldX + n2 + (playerWorldX >> 2) && Player.worldY - playerWorldY < this.worldY + n3 && Player.worldY - playerWorldY > this.worldY - 10) {
+                            this.onCollect();
+                        }
+                        if (Player.currentState != 10 || Player.worldX <= this.worldX - (playerWorldX >> 2) || Player.worldX >= this.worldX + n2 + (playerWorldX >> 2) || Player.worldY <= this.worldY || Player.worldY >= this.worldY + 8) break;
+                        if (Player.powerUpTimer > 0) {
+                            this.onCollect();
+                            break block0;
+                        }
+                        Player.worldY = this.worldY + damageValue + 2;
+                        Player.stateTimer = 0;
+                        Player.nextState = (short)11;
+                        Player.currentState = (short)11;
+                        break block0;
+                    }
+                    case 1: {
+                        this.moveDirection = (byte)(this.stateTimer % 2);
+                        this.worldX = this.bounceDirX == 0 ? (short)(this.worldX - 3) : (short)(this.worldX + 3);
+                        this.worldY = (short)(this.worldY + this.bounceVelY);
+                        this.bounceVelY += 2;
+                    }
+                }
+                return;
+            }
+            case 17: {
+                return;
+            }
+            case 18: {
+                ++this.stateTimer;
+            }
+        }
+    }
+
+    public final void onCollect() {
+        if (GameCanvas.gameState == 14) {
+            Player.floatingText = ++Player.highScore + "x2000";
+            Player.textCountdown = Player.textDisplayDuration;
+            Player.comboCount += Player.highScore * 2000;
+        }
+        this.collectState = 1;
+        this.isFirstBounce = false;
+        this.stateTimer = 0;
+        this.startX = this.worldX;
+        this.startY = this.worldY;
+        this.bounceVelY = -12;
+        this.bounceDirX = Player.worldX < this.worldX + (playerWorldX >> 1) ? (byte)1 : 0;
+        GameRenderer.vibrate();
+    }
+
+    private void giveReward(int n2) {
+        this.isFirstBounce = false;
+        Player.selectedLevel = 19;
+        Player.unlockedLevel = n2;
+        GameCanvas.levelFileNames[0] = "奖励";
+        GameCanvas.levelFileNames[1] = "" + Player.unlockedLevel;
+        Player.comboCount += Player.unlockedLevel;
+    }
+
+    private static void checkExtraLife() {
+        Player.selectedLevel = 19;
+        if (Player.isAlive && Player.totalMedals >= 50) {
+            Player.isAlive = false;
+            Player.lives = (short)(Player.lives + 1);
+            GameCanvas.levelFileNames[0] = "奖励生命";
+            GameCanvas.levelFileNames[1] = "";
+        }
+    }
+
+    public final void draw(Graphics graphics) {
+        int n2 = GameCanvas.worldToScreenX(this.worldX);
+        int n3 = GameCanvas.worldToScreenYScale(this.worldY);
+        n3 = GameCanvas.worldToScreenY(n3);
+        int n4 = GameCanvas.worldToScreenYScale(this.bounceCount);
+        if (n3 < -this.height || n3 > GameConfig.screenHeight) {
+            return;
+        }
+        final Graphics g = graphics;
+        block0 : switch (this.type) {
+            case 0: {
+                if (GameCanvas.currentStage == 10 || GameCanvas.currentStage == 11) {
+                    GameRenderer.drawImageTopLeft(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 - 4 + GameCanvas.touchY);
+                    return;
+                }
+                GameRenderer.drawImageTopLeft(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY);
+                return;
+            }
+            case 1: {
+                if (this.stateTimer == 49 || this.stateTimer <= 0) {
+                    GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, GameConfig.animFrameIndices[0], this.width, this.height);
+                    return;
+                }
+                if (this.stateTimer == 48) {
+                    GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, GameConfig.animFrameIndices[1], this.width, this.height);
+                    return;
+                }
+                if (this.stateTimer != 47) break;
+                GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, GameConfig.animFrameIndices[2], this.width, this.height);
+                return;
+            }
+            case 2: {
+                GameRenderer.drawImageTopLeft(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY);
+                return;
+            }
+            case 3: {
+                if (this.stateTimer == 3 || this.stateTimer <= 0) {
+                    GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, 0, this.width, this.height);
+                }
+                if (this.stateTimer == 2) {
+                    GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, this.height, this.width, this.height);
+                }
+                if (this.stateTimer != 1) break;
+                GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, 2 * this.height, this.width, this.height);
+                return;
+            }
+            case 4: {
+                if (!this.isFirstBounce && this.stateTimer <= 0) {
+                    return;
+                }
+                if (this.stateTimer == 2) {
+                    GameRenderer.drawImageRegion(graphics, GameCanvas.imgEffect1, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, GameConfig.bossFrameIndices[0], this.width, GameConfig.bossFrameIndices[1] - GameConfig.bossFrameIndices[0]);
+                }
+                if (this.stateTimer != 1) break;
+                GameRenderer.drawImageRegion(graphics, GameCanvas.imgEffect1, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, GameConfig.bossFrameIndices[1], this.width, this.sprite.getHeight() - GameConfig.bossFrameIndices[1]);
+                return;
+            }
+            case 5: {
+                if (!this.isFirstBounce && this.stateTimer <= 0) {
+                    return;
+                }
+                if (GameConfig.screenWidth == 128 || GameConfig.screenWidth == 176) {
+                    GameRenderer.drawImageTopLeft(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY);
+                    return;
+                }
+                if (this.stateTimer == 3 || this.stateTimer <= 0) {
+                    GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, GameConfig.effectFrameIndices[0], this.width, GameConfig.effectFrameIndices[1] - GameConfig.effectFrameIndices[0]);
+                }
+                if (this.stateTimer == 2) {
+                    GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, GameConfig.effectFrameIndices[2], this.width, GameConfig.effectFrameIndices[3] - GameConfig.effectFrameIndices[2]);
+                }
+                if (this.stateTimer != 1) break;
+                GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, GameConfig.effectFrameIndices[3], this.width, this.sprite.getHeight() - GameConfig.effectFrameIndices[3]);
+                return;
+            }
+            case 6: {
+                if (GameConfig.screenWidth == 128 || GameConfig.screenWidth == 176) {
+                    GameRenderer.drawImageTopLeft(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 - this.height + GameCanvas.touchY);
+                    return;
+                }
+                if (GameConfig.screenWidth == 208) {
+                    GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 - this.height + GameCanvas.touchY, 0, this.stateTimer % 2 / 2 * this.height, this.width, this.height);
+                    return;
+                }
+                if (GameConfig.screenWidth != 240 && GameConfig.screenWidth != 320 && GameConfig.screenWidth != 360) break;
+                graphics.setClip(0, 0, GameConfig.screenWidth, GameConfig.screenHeight);
+                GameCanvas.renderer.drawParticles(graphics, n2 + GameCanvas.touchX, null);
+                GameCanvas.renderer.initParticles();
+                return;
+            }
+            case 7: {
+                switch (this.collectState) {
+                    case 0: {
+                        GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY, 0, this.stateTimer % 8 / 2 * this.height, this.width, this.height);
+                    }
+                }
+                return;
+            }
+            case 8: {
+                return;
+            }
+            case 9: {
+                n4 = this.sprite.getWidth();
+                int n5 = this.sprite.getHeight() / 4;
+                switch (this.collectState) {
+                    case 0: {
+                        GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, 0, this.stateTimer % 8 / 2 * n5, n4, n5);
+                    }
+                }
+                return;
+            }
+            case 13: {
+                switch (this.collectState) {
+                    case 0: 
+                    case 1: {
+                        if (this.moveDirection == 0) {
+                            if (this.stateTimer % 4 < 2) {
+                                GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, 0, this.height, this.width, this.height);
+                                break block0;
+                            }
+                            GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, this.width, this.height, this.width, this.height);
+                            break block0;
+                        }
+                        if (this.stateTimer % 4 < 2) {
+                            GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, 0, 0, this.width, this.height);
+                            break block0;
+                        }
+                        GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, this.width, 0, this.width, this.height);
+                    }
+                }
+                return;
+            }
+            case 14: {
+                switch (this.collectState) {
+                    case 0: 
+                    case 1: {
+                        if (GameConfig.screenWidth == 128) {
+                            GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, this.stateTimer % 2 * this.width, 0, this.width, this.height);
+                            break block0;
+                        }
+                        GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, this.stateTimer % 4 * this.width, 0, this.width, this.height);
+                    }
+                }
+                return;
+            }
+            case 16: {
+                switch (this.collectState) {
+                    case 0: 
+                    case 1: {
+                        if (this.stateTimer % 4 < 2) {
+                            GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, 0, 0, this.width, this.height);
+                            break block0;
+                        }
+                        GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, this.width, 0, this.width, this.height);
+                    }
+                }
+                return;
+            }
+            case 10: 
+            case 11: 
+            case 12: 
+            case 15: {
+                switch (this.collectState) {
+                    case 0: 
+                    case 1: {
+                        if (this.moveDirection == 0) {
+                            if (GameConfig.screenWidth == 128) {
+                                GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, 0, this.height, this.width, this.height);
+                                break block0;
+                            }
+                            GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, this.stateTimer % 2 * this.width, this.height, this.width, this.height);
+                            break block0;
+                        }
+                        if (GameConfig.screenWidth == 128) {
+                            GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, 0, 0, this.width, this.height);
+                            break block0;
+                        }
+                        GameRenderer.drawImageRegion(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, this.stateTimer % 2 * this.width, 0, this.width, this.height);
+                    }
+                }
+                return;
+            }
+            case 17: {
+                if (GameConfig.screenWidth == 128) {
+                    GameRenderer.drawImageCenterBottom(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY);
+                    return;
+                }
+                this.stateTimer = GameCanvas.gameState == 15 ? ++this.stateTimer : 4;
+                if (this.stateTimer > 19) {
+                    this.stateTimer = 19;
+                }
+                GameRenderer.drawImageRegionCenterX(graphics, this.sprite, n2 + 4 + GameCanvas.touchX, n3 - this.sprite.getHeight() + 11 + GameCanvas.touchY, GameConfig.levelStartFrames[this.stateTimer % 5], 0, GameConfig.levelStartFrames[this.stateTimer % 5 + 1] - GameConfig.levelStartFrames[this.stateTimer % 5], this.sprite.getHeight());
+                GameRenderer.drawImageRegionCenterX(graphics, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY, GameConfig.levelStartFrames[5], 0, this.sprite.getWidth() - GameConfig.levelStartFrames[5], this.sprite.getHeight());
+            }
+        }
+    }
+
+    /*
+     * Enabled force condition propagation
+     * Lifted jumps to return sites
+     */
+    public final void drawShadow(Graphics object) {
+        int n2 = GameCanvas.worldToScreenX(this.worldX);
+        int n3 = GameCanvas.worldToScreenYScale(this.worldY);
+        n3 = GameCanvas.worldToScreenY(n3);
+        n2 += GameCanvas.touchX;
+        int n4 = GameCanvas.worldToScreenYScale(this.bounceCount);
+        if (this.sprite == null || (n3 += GameCanvas.touchY) < -this.sprite.getHeight() || n3 > GameConfig.screenHeight) {
+            return;
+        }
+        switch (this.type) {
+            case 4: {
+                if (!this.isFirstBounce && this.stateTimer <= 0) {
+                    return;
+                }
+                if (this.stateTimer != 3 && this.stateTimer > 0) return;
+                GameRenderer.drawImageTopLeft(g, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + GameCanvas.touchY);
+                return;
+            }
+            case 5: {
+                if (GameConfig.screenWidth == 128 || GameConfig.screenWidth == 176) return;
+                if (!this.isFirstBounce && this.stateTimer <= 0) {
+                    return;
+                }
+                if (this.stateTimer != 3 && this.stateTimer > 0) return;
+                int n5 = GameConfig.screenWidth == 128 ? -2 : (GameConfig.screenWidth == 176 || GameConfig.screenWidth == 208 ? -1 : 4);
+                GameRenderer.drawImageRegion(g, this.sprite, n2 + GameCanvas.touchX, n3 + n4 + n5 + GameCanvas.touchY, 0, GameConfig.effectFrameIndices[1], this.width, GameConfig.effectFrameIndices[2] - GameConfig.effectFrameIndices[1]);
+                return;
+            }
+            case 7: {
+                switch (this.collectState) {
+                    case 1: {
+                        if (GameConfig.screenWidth == 128) {
+                            GameRenderer.drawImageTopLeft(g, GameCanvas.imgPlayerSprite, n2 - (this.width - GameConfig.projectileSizes[7][0]) / 2 + GameCanvas.touchX, n3 + n4 - (this.height - GameConfig.projectileSizes[7][1]) / 2 + GameCanvas.touchY);
+                            return;
+                        }
+                        int n6 = GameCanvas.imgPlayerSprite.getWidth();
+                        int n7 = GameCanvas.imgPlayerSprite.getHeight() / 3;
+                        GameRenderer.drawImageRegion(g, GameCanvas.imgPlayerSprite, n2 - (n6 - GameConfig.projectileSizes[7][0]) / 2 + GameCanvas.touchX, n3 + n4 - (n7 - GameConfig.projectileSizes[7][1]) / 2 + GameCanvas.touchY, 0, this.stateTimer % 9 / 3 * n7, n6, n7);
+                    }
+                }
+                return;
+            }
+            case 8: {
+                if (this.stateTimer >= 20 || this.stateTimer % 2 != 0) return;
+                GameRenderer.drawImageTopLeft(g, this.sprite, n2 + GameCanvas.touchX, GameConfig.screenHeight / 2);
+                return;
+            }
+            case 9: {
+                int n8 = this.sprite.getWidth();
+                int n9 = this.sprite.getHeight() / 4;
+                if (GameCanvas.imgBg1 == null) return;
+                n4 = GameCanvas.imgBg1.getWidth();
+                int n10 = GameCanvas.imgBg1.getHeight() / 4;
+                if (GameConfig.screenWidth == 176) {
+                    n10 = GameCanvas.imgBg1.getHeight() / 2;
+                }
+                switch (this.collectState) {
+                    case 1: {
+                        GameRenderer.drawImageRegion(g, GameCanvas.imgBg1, n2 + (n8 - n4) / 2 + GameCanvas.touchX, n3 + (n9 - n10) / 2 + GameCanvas.touchY, 0, this.stateTimer / 2 * n10, n4, n10);
+                    }
+                }
+                return;
+            }
+            case 18: {
+                if (this.stateTimer >= 30 || this.stateTimer % 4 >= 2) return;
+                GameRenderer.drawImageTopLeft(g, this.sprite, n2 + GameCanvas.touchX, n3 + GameCanvas.touchY);
+                return;
+            }
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16: {
+                Graphics gx = graphics;
+                switch (this.collectState) {
+                    case 0: 
+                    case 1: {
+                        if (this.isFirstBounce) return;
+                        Projectile self = this;
+                        int cn3 = GameCanvas.imgBg2.getWidth();
+                        int cn4 = GameCanvas.imgBg2.getHeight() / 4;
+                        if (GameConfig.screenWidth == 128 || GameConfig.screenWidth == 176) {
+                            cn4 = GameCanvas.imgBg2.getHeight() / 2;
+                        }
+                        GameRenderer.drawImageRegion(g, GameCanvas.imgBg2, GameCanvas.worldToScreenX(self.startX) - cn3 / 2, GameCanvas.worldToScreenY(GameCanvas.worldToScreenYScale(self.startY)) - cn4 / 2, 0, self.stateTimer * cn4, cn3, cn4);
+                    }
+                }
+            }
+        }
+    }
+
+    static {
+        damageValue = (byte)3;
+    }
+}
+

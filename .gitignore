@@ -1,0 +1,60 @@
+# ============================================================
+#  Port J2ME game to Unity — GitHub 上传忽略规则
+#  目的：只提交源码与文档，排除构建产物、日志、备份与私密信息
+# ============================================================
+
+# ---------- 构建产物 / 引擎缓存 ----------
+target/
+build/
+out/
+bin/
+obj/
+.godot/
+.vs/
+.idea/
+__pycache__/
+*.class
+*.apk
+*.aab
+*.pdb
+*.nupkg
+*.cache
+
+# ---------- 编译 / 运行日志（mvn、java 重定向输出）----------
+*.log
+log.txt
+compile.txt
+CleanCompile.txt
+package.txt
+run.txt
+exec.txt
+dependency-reduced-pom.xml
+audit_report.txt
+
+# ---------- 旧副本 / 备份 / 历史快照 ----------
+*副本*
+buck/
+Decompile/cfr_output/
+Decompile/cfr_output2/
+Decompile/cfr_output3/
+Decompile/cfr_output4/
+
+# ---------- 密钥与私密信息（切勿上传）----------
+*.jks
+*.keystore
+*.p12
+*.pfx
+*密钥*
+*密码*
+.env
+.env.*
+
+# ---------- 编辑器 / 操作系统 ----------
+.vscode/
+.history/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---------- AI 助手本地记忆（个人笔记，非项目内容）----------
+.workbuddy/

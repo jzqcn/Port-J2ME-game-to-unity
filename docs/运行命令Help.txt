@@ -1,0 +1,11 @@
+ mvn compile > compile.txt 2>&1
+
+
+ mvn clean compile > CleanCompile.txt 2>&1
+
+mvn compile exec:exec > exec.txt 2>&1
+
+java -cp "target\classes;src\games\yang;lib\*" games.GameLauncher > run.txt 2>&1
+
+
+

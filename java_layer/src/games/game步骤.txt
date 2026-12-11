@@ -1,0 +1,13 @@
+
+需要导入的包文件在 api文件  microemulator/microemulator/com
+
+先解决 games/blueSrc/ java文件需要导入 这种包的问题 java.io.ByteArrayOutputStream;
+
+public class GameLauncher {
+    public static void main(String[] args) {
+        YourGameCanvas gameCanvas = new YourGameCanvas();
+        // 启动游戏窗口
+        SwingGameFrame frame = new SwingGameFrame(gameCanvas);
+        frame.setVisible(true);
+    }
+}

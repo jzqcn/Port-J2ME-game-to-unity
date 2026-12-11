@@ -1,0 +1,41 @@
+// j2me/microedition/lcdui/Graphics.java
+public class Graphics {
+    private java.awt.Graphics2D g2d;
+    private int translateX = 0;
+    private int translateY = 0;
+    
+    public void drawImage(Image img, int x, int y, int anchor) {
+        // 实现
+    }
+    
+    public void drawString(String str, int x, int y, int anchor) {
+        // 实现
+    }
+    
+    public void fillRect(int x, int y, int width, int height) {
+        // 实现
+    }
+    
+    public void setColor(int rgb) {
+        // 实现
+    }
+}
+
+// j2me/microedition/lcdui/Image.java
+public class Image {
+    private java.awt.image.BufferedImage bufferedImage;
+    
+    public static Image createImage(String name) {
+        // 实现资源加载
+    }
+    
+    public int getWidth() { return bufferedImage.getWidth(); }
+    public int getHeight() { return bufferedImage.getHeight(); }
+}
+
+// j2me/microedition/lcdui/GameCanvas.java
+public abstract class GameCanvas {
+    public abstract void paint(Graphics g);
+    public abstract void keyPressed(int keyCode);
+    public abstract void keyReleased(int keyCode);
+}

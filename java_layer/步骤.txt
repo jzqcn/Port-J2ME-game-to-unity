@@ -1,0 +1,76 @@
+java_layer 任务解决步骤
+
+====================================
+阶段一：搭建 J2ME 兼容层 (j2me 包)  [已完成]
+====================================
+
+步骤 1：从 api文件/microemulator/ 提取 J2ME 模拟 API  [已完成]
+步骤 2：创建游戏启动器  [已完成]
+步骤 3：配置 Maven 构建 (pom.xml)  [已完成]
+
+====================================
+阶段二：适配游戏代码 (games/blueSrc)  [进行中]
+====================================
+
+步骤 4：解决游戏代码的导入依赖问题  [已完成]
+
+步骤 5：反混淆 - 重命名混淆后的类和变量  [大部分完成]
+  ✓ 已修复的小文件 (0个编译错误)：
+    • RPGMIDlet.java — tryField, newField, intField, forMethod
+    • k.java — ifMethod, ifMethod2, doMethod, forMethod (MD5哈希类)
+    • n.java — intField, doField, forField, ifField
+    • d.java — doField, ifField, ifMethod (像素数据类)
+    • a.java (SMS) — newField/newMethod, byteField, ifField/ifMethod, caseField, elseField, tryField, intField, forField, doField/doMethod, charField
+    • m.java — voidField, longField, newField, elseField, gotoField, forField, caseField, byteField, intField, ifField, charField, tryField, doField
+    • c.java — forField, ifField, doField
+    • e.java — byteField, newField, tryField, intField, forField, doField, ifField
+    • f.java — ifField, doField
+    • l.java — ifField, byteField, caseField, intField, newField, doField, tryField, forField
+    • myGraphics.java — doField/doMethod, ifField/ifMethod
+    • i.java — ifField
+    • XConnection.java, XMessage.java — 无关键字问题
+    • a/a/a/a/a.java — forField, ifField, tryField, newField, intField, doField
+
+  ✓ 已修复的大文件 (关键字标识符部分完成)：
+    • b.java (57.9KB) — regex批量修复关键字字段/方法名
+    • h.java (25.3KB) — regex批量修复 + goto→gotoMethod/gotoField, do→doMethod
+
+  ⚠ j.java (138.9KB) — 仍有约100个编译错误：
+    问题1：if()方法调用 vs if语句难以区分
+      - 智能脚本有误判：有时把 if(condition) 当成 ifMethod(condition)
+      - 有时把 ifMethod(args) 当成 if(args)
+    问题2：JD-Core 反编译器根本性语法缺陷（不是关键字问题）：
+      - switch箭头语法 (case X →)  — Java 8不支持
+      - 三元运算符解析错误
+      - for() 方法调用与 for-loop 混淆
+      - try-with-resources 变量声明错误
+
+  建议下一步对 j.java 的处理方案：
+    方案A：使用更好的反编译工具（CFR/Procyon/Vineflower）重新反编译 j.class
+    方案B：手动逐段修复 j.java 中的已知问题行（约50行需修改）
+    方案C：将 j.java 拆分为多个方法逐个修复
+
+步骤 6：确认资源文件可正确加载  [待完成 - 阻塞于步骤5]
+步骤 7：编译测试  [待完成 - 阻塞于步骤5的j.java]
+
+====================================
+阶段三：创建 C# 桥接层 (bridge 包)  [未开始]
+====================================
+步骤 8：设计 Java → C# 绑定接口
+步骤 9：Unity 项目搭建
+
+====================================
+阶段四：完整移植与测试  [未开始]
+====================================
+步骤 10：最终验证与优化
+
+====================================
+当前状态总结
+====================================
+  ✓ 步骤 1-4 完成
+  ✓ 步骤 5 大部分完成（17个文件已修复，0个编译错误）
+  ⚠ 步骤 5 阻塞于 j.java（138KB，~100个错误）
+  → 下一步：用更好的反编译工具重新反编译 j.class，或手动修复j.java的问题行
+  
+  访问 https://github.com/leibnitz27/cfr
+  看看 cfr-0.152.jar 怎么用,需要的东西在 Decompile文件夹

@@ -1,0 +1,25 @@
+Port-J2ME-game-to-unity/
+├── docs/                          # 文档
+│   ├── J2ME-Architecture.md        # J2ME 架构说明
+│   ├── Migration-Guide.md          # 迁移指南
+│   └── API-Mapping.md              # API 映射表
+├── tools/                          # 工具
+│   ├── decompiler/                 # J2ME 反编译工具配置
+│   └── j2me-bridge/                # J2ME 兼容层
+├── unity-project/                  # Unity 项目
+│   ├── Assets/
+│   │   ├── J2MEBridge/            # J2ME 兼容层实现
+│   │   ├── Games/                 # 游戏代码
+│   │   └── Plugins/               # 编译的 Java 库
+│   └── ProjectSettings/
+├── java-layer/                     # Java 中间层
+│   ├── src/
+│   │   ├── j2me/                  # J2ME 模拟 API
+│   │   ├── games/                 # 反编译游戏代码
+│   │   └── bridge/                # C# 绑定
+│   └── pom.xml                    # Maven 配置
+└── README.md
+
+
+
+

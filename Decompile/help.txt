@@ -1,0 +1,28 @@
+
+CFR 反编译器使用方法
+官方文档: https://github.com/leibnitz27/cfr
+
+=== 基本用法 ===
+
+反编译单个 class:
+  java -jar cfr-0.152.jar MyClass.class
+
+反编译整个 jar（推荐，CFR 能推断跨类类型关系）:
+  java -jar cfr-0.152.jar blue.jar --outputdir ./cfr_output
+
+=== 常用参数 ===
+
+--outputdir <目录>       指定输出目录
+--renameillegalidents    自动重命名 Java 关键字标识符（如 if/for/do 做变量名时自动改名）
+--extraclasspath <路径>  提供额外的类路径，帮助 CFR 推断类型（多个 jar 用分号分隔）
+
+=== 本项目推荐命令 ===
+
+java -jar cfr-0.152.jar xiyang.jar --outputdir ./cfr_output5 --renamedupmembers true --renameillegalidents true --extraclasspath "..\java_layer\lib\midpapi20.jar;..\java_layer\lib\cldcapi11.jar;..\java_layer\lib\microemu-nokiaui.jar;..\java_layer\lib\microemulator.jar;..\java_layer\lib\microemu-javase-applet.jar"
+
+=== 注意事项 ===
+
+1. 用整个 JAR 反编译比单个 class 效果好，CFR 能推断跨类类型关系
+2. --extraclasspath 提供 J2ME API jar，让 CFR 知道 Graphics/Image/DirectGraphics 等类型
+3. --renameillegalidents 会改变 cfr_renamed_* 编号方案，所有文件必须整套替换，不能混用
+4. 反编译后仍有已知问题：类名与字段名冲突（如 h 既是类名又是字段名），需手动修复
